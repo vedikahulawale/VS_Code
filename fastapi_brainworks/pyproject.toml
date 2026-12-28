@@ -1,0 +1,19 @@
+[project]
+name = "fastapi-brainworks"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "vedika hulawale", email = "vedikahulawale271@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "pydantic>=2.14.4",
+]
+
+[project.scripts]
+fastapi-brainworks = "fastapi_brainworks:main"
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14.0"]
+build-backend = "uv_build"
