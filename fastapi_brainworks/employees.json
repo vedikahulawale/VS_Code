@@ -1,0 +1,37 @@
+[
+    {
+        "id": "550e8400-e29b-41d4-a716-446655440001",
+        "name": "Vedika",
+        "joining_date": "2024-01-15",
+        "salary": 45000.50,
+        "department": "Data Science"
+    },
+    {
+        "id": "550e8400-e29b-41d4-a716-446655440002",
+        "name": "Rahul",
+        "joining_date": "2023-06-10",
+        "salary": 55000.00,
+        "department": "IT"
+    },
+    {
+        "id": "550e8400-e29b-41d4-a716-446655440003",
+        "name": "Priya",
+        "joining_date": "2022-03-20",
+        "salary": 60000.75,
+        "department": "HR"
+    },
+    {
+        "id": "550e8400-e29b-41d4-a716-446655440004",
+        "name": "Amit",
+        "joining_date": "2024-08-05",
+        "salary": 48000.00,
+        "department": "Finance"
+    },
+    {
+        "id": "550e8400-e29b-41d4-a716-446655440005",
+        "name": "Sneha",
+        "joining_date": "2025-01-12",
+        "salary": 52000.25,
+        "department": "Marketing"
+    }
+]
