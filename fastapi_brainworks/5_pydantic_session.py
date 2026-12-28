@@ -203,6 +203,257 @@ class Student(BaseModel):
     name:str
     age:int
     address:Address
+# s={"name":"xyz","age":12,"address":{"city":"mumbai","state":"mh","pincode":"3233223"}}
+
+m=Student.model_validate({"name":"xyz","age":12,"address":{"city":"mumbai","state":"mh","pincode":"3233223"}})
+print(m.address.city)
+
+
+d=m.model_dump()
+print(d)
+
+r=m.model_dump(exclude={"address":{"pincode"}})
+print(r)
+
+print("-"*50)
+
+# -------------------------------------------------------------------------------------------------------
+
+# Q7. List of Nested Models
+# Create two models:
+
+# OrderItem
+# - product_name: string
+# - price: float
+# - quantity: integer
+# - internal_cost: float
+# Order
+# - customer_name: string
+# - order_id: UUID
+# - items: list of OrderItem
+# Tasks:
+# 1. Create an order with at least 3 products.
+# 2. Print the complete order.
+# 3. Calculate the total order amount (price × quantity).
+# 4. Convert the order into a dictionary.
+# 5. Exclude internal_cost from every product using __all__.
+
+from pydantic import BaseModel
+from uuid import UUID,uuid4
+
+class OrderItem(BaseModel):
+    product_name:str
+    price:float
+    quantity:int
+    internal_cost:float
+
+class Order(BaseModel):
+    customer_name:str
+    order_id:UUID
+    items:list[OrderItem]
+
+data={"customer_name":"xy1","order_id":str(uuid4()),"items":[{"product_name":"laptop","price":3,"quantity":10,"internal_cost":3277.9},{"product_name":"keybord","price":2,"quantity":20,"internal_cost":88277.9},{"product_name":"mouse","price":1,"quantity":70,"internal_cost":3277.9}]}
+
+m=Order.model_validate(data)
+# print(m)
+
+total = sum(i.price * i.quantity for i in m.items)
+print("total_order_amount:", total)
+
+print("")
+d=m.model_dump()
+print("dictionary:",d)
+
+ex=m.model_dump(exclude={"item":{
+    "__all__":{"internal_cost"}
+}})
+print(ex)
+
+print("-"*50)
+# -----------------------------------------------------------------------------------------------
+
+# Q8. Advanced Serialization Challenge
+# Create a User model with:
+# - username: string
+# - email: string
+# - role: string (default = "User")
+# - phone: optional string (default = None)
+# - city: string (default = "Pune")
+# - is_active: boolean (default = True)
+
+# Create two objects:
+# u1 = User(
+#     username="Ram",
+#     email="ram@gmail.com"
+# )
+
+# u2 = User(
+#     username="Shyam",
+#     email="shyam@gmail.com",
+#     role="Admin",
+#     phone=None,
+#     city="Mumbai"
+# )
+
+
+# Tasks:
+# 1. Print normal serialization for both objects.
+# 2. Apply exclude_none=True.
+# 3. Apply exclude_defaults=True.
+# 4. Apply exclude_unset=True.
+# 5. Compare the outputs of all three parameters.
+
+from pydantic import BaseModel,Field
+
+class User(BaseModel):
+    username:str
+    email:str
+    role:str=Field(default="User")
+    phone:str|None=Field(default=None)
+    city:str=Field(default="Pune")
+    is_active:bool=Field(default=True)
+
+u1 = User(
+    username="Ram",
+    email="ram@gmail.com"
+)
+print(u1)
+print("-"*20)
+u2 = User(
+    username="Shyam",
+    email="shyam@gmail.com",
+    role="Admin",
+    phone=None,
+    city="Mumbai"
+)
+print(u2)
+print("-"*20)
+print("Model--->Dictinary")
+print(u1.model_dump())
+print(u2.model_dump())
+
+print("-"*10)
+print("Model--->json")
+print(u1.model_dump_json())
+print(u2.model_dump_json())
+
+print("-"*10)
+print(u1.model_copy())
+
+print("-"*20)
+# 2. Apply exclude_none=True.
+print(u1.model_dump(exclude_none=True))
+
+# 3. Apply exclude_defaults=True.
+print(u1.model_dump(exclude_defaults=True))
+
+# 4. Apply exclude_unset=True.
+print(u1.model_dump(exclude_unset=True))
+
+print("-"*50)
+
+# Q9. Nested Model + TypeAdapter + Filtering
+# Create these models:
+
+# Department
+# - department_name: string
+# - location: string
+# Employee
+# - employee_id: UUID
+# - name: string
+# - salary: float
+# - department: Department
+# Tasks:
+# 1. Create at least 3 employee records.
+# 2. Validate the list using TypeAdapter.
+# 3. Print all employee names and department names.
+# 4. Convert all records into JSON-compatible dictionaries.
+# 5. Exclude the department location from every employee.
+# 6. Print the final output.
+
+from pydantic import BaseModel,TypeAdapter
+from uuid import UUID,uuid4
+
+class  Department(BaseModel):
+    department_name:str
+    location:str
+
+class Employee(BaseModel):
+    employee_id: UUID=Field(default_factory=uuid4)
+    name: str
+    salary:float
+    department: Department
+
+# 1. Create at least 3 employee records.
+emps=[{"name":"emp1","salary":1.1,"department":{"department_name":"IT","location":"xxxx"}},
+      {"name":"emp2","salary":2.1,"department":{"department_name":"IT","location":"xxxx"}},
+      {"name":"emp3","salary":4.1,"department":{"department_name":"IT","location":"xxxx"}}]
+a=TypeAdapter(list[Employee])
+s=a.validate_python(emps)
+
+# 3. Print all employee names and department names.
+
+for i in s:
+    print(i.name,i.department.department_name)
+
+# 4. Convert all records into JSON-compatible dictionaries.
+
+for i in s:
+    r=i.model_dump(mode="json")
+    print(r)
+
+# 5. Exclude the department location from every employee.
+
+for i in s:
+    print(i.model_dump(exclude={"department":"location"}))
+
+# 6. Print the final output.
+result = a.dump_python(
+    s,
+    mode="json",
+    exclude={"department": {"location"}}
+)
+
+print(result)
+
+print("-"*59)
+# -------------------------------------------------------------------------------------------------------------------
+# Q10. Real-World API Response Challenge
+# Imagine you are building an e-commerce API.
+
+# Create these models:
+
+# Product
+# - product_id: UUID
+# - name: string
+# - price: float
+# - stock: integer
+# - internal_cost: float
+# Customer
+# - name: string
+# - email: string
+# Order
+# - order_id: UUID
+# - customer: Customer
+# - products: list of Product
+# - delivery_date: date
+# - discount: optional float (default = None)
+# Tasks:
+# 1. Create an order with one customer and at least 3 products.
+# 2. Print the complete order.
+# 3. Calculate the total product price.
+# 4. Convert the order into a JSON-compatible dictionary.
+# 5. Exclude internal_cost from all products.
+# 6. Exclude None values.
+# 7. Generate formatted JSON using model_dump_json(indent=2).
+# 8. Explain why internal_cost should not be included in a public API response.
+
+
+
+
+
+
+
 
 
 
