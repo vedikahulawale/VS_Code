@@ -447,6 +447,73 @@ print("-"*59)
 # 6. Exclude None values.
 # 7. Generate formatted JSON using model_dump_json(indent=2).
 # 8. Explain why internal_cost should not be included in a public API response.
+from pydantic import BaseModel,Field,TypeAdapter
+from uuid import UUID,uuid4
+from datetime import date
+
+class  Product(BaseModel):
+    product_id: UUID=Field(default_factory=uuid4)
+    name: str
+    price: float
+    stock: int
+    internal_cost: float
+
+class Customer(BaseModel):
+    name: str
+    email: str
+
+class Order(BaseModel):
+    order_id:UUID=Field(default_factory=uuid4)
+    customer:Customer
+    products:list[Product]
+    delivery_date: date
+    discount: float|None=Field(default = None)
+
+p=Product(name="abc",price=382,stock=23,internal_cost=484.9)
+print(p)
+
+# 1. Create an order with one customer and at least 3 products.
+
+o=[{"customer":{"name":"abc","email":"abc@gmail.com"},"products":[{"name":"p1","price":61.9,"stock":89,"internal_cost":67.8},{"name":"p2","price":62.9,"stock":89,"internal_cost":67.8},{"name":"p3","price":63.9,"stock":89,"internal_cost":67.8}],"delivery_date":"2000-02-01"}]
+a=TypeAdapter(list[Order])
+d=a.validate_python(o)
+print(d)
+print("*"*20)
+
+# 2. Print the complete order.
+
+print(d)
+print("*"*20)
+# 3. Calculate the total product price.
+
+r=sum(j.price for i in d for j in i.products )
+
+        
+print("total product price: ", r)
+
+# 4. Convert the order into a JSON-compatible dictionary.
+for i in d:
+    r=i.model_dump(mode="json")
+    print(r)
+
+# 5. Exclude internal_cost from all products.
+for i in d:
+    e=i.model_dump(exclude={"products":{
+        "__all__":{"internal_cost"}
+        }})
+    print(e)
+    print("*"*20)
+
+# 6. Exclude None values.
+for i in d:
+    e=i.model_dump(exclude_none=True)
+    print(e)
+
+#  7. Generate formatted JSON using model_dump_json(indent=2).
+for i in d:
+    j=i.model_dump_json(indent=2)
+    print(j)
+
 
 
 
